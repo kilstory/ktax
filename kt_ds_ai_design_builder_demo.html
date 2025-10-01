@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KT DS AI Design Builder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .lavender-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-effect {
+            backdrop-filter: blur(16px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .typing-animation {
+            overflow: hidden;
+            border-right: 2px solid #3b82f6;
+            white-space: nowrap;
+            animation: typing 3s steps(40, end), blink-caret 0.75s step-end infinite;
+        }
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #3b82f6 }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal {
+            display: none;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            transition: all 0.3s ease;
+        }
+        .btn-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .btn-gradient:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-8">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold text-sm">KT</span>
+                        </div>
+                        <span class="font-bold text-xl">DS AI</span>
+                    </div>
+                    <div class="hidden md:flex space-x-6">
+                        <a href="#" class="text-gray-700 hover:text-blue-600 font-medium">CHAT</a>
+                        <a href="#" class="text-blue-600 font-medium">CREATE</a>
+                        <a href="#" class="text-gray-700 hover:text-blue-600 font-medium">BROWSE</a>
+                        <a href="#" class="text-gray-700 hover:text-blue-600 font-medium">LEARN</a>
+                        <a href="#" class="text-gray-700 hover:text-blue-600 font-medium">CHANGELOG</a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="themeToggle" class="p-2 rounded-lg hover:bg-gray-100">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+                    <button class="px-4 py-2 text-gray-700 hover:text-blue-600 font-medium">SIGN IN</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="lavender-gradient py-24 relative overflow-hidden">
+        <div class="absolute inset-0 bg-black opacity-20"></div>
+        <div class="relative z-10 max-w-4xl mx-auto text-center px-4">
+            <div class="inline-flex items-center px-4 py-2 bg-white bg-opacity-20 rounded-full border border-white border-opacity-30 mb-6">
+                <span class="text-sm font-medium text-white">Enterprise AI Solution</span>
+            </div>
+            <h1 class="text-5xl md:text-6xl font-bold text-white mb-6 typing-animation">
+                AI Design Builder
+            </h1>
+            <p class="text-xl text-white text-opacity-90 mb-12 max-w-2xl mx-auto">
+                Generate designs in seconds and export to HTML or Figma.
+            </p>
+            
+            <!-- Prompt Input -->
+            <div class="glass-effect rounded-xl p-6 max-w-3xl mx-auto">
+                <textarea 
+                    id="mainPrompt"
+                    placeholder="Create something beautiful..."
+                    class="w-full bg-transparent text-white placeholder-white placeholder-opacity-70 border-none outline-none resize-none text-lg"
+                    rows="3"
+                ></textarea>
+                <div class="flex justify-between items-center mt-4 pt-4 border-t border-white border-opacity-20">
+                    <div class="flex space-x-3">
+                        <button onclick="openModal('promptBuilderModal')" class="px-4 py-2 bg-white bg-opacity-20 text-white rounded-lg hover:bg-opacity-30 transition-all">
+                            <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 011-1h1a2 2 0 100-4H7a1 1 0 01-1-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"></path>
+                            </svg>
+                            Prompt Builder
+                        </button>
+                        <button onclick="openModal('gpt5Modal')" class="px-4 py-2 bg-white bg-opacity-20 text-white rounded-lg hover:bg-opacity-30 transition-all">
+                            <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                            </svg>
+                            GPT-5
+                        </button>
+                        <button onclick="openModal('attachModal')" class="px-4 py-2 bg-white bg-opacity-20 text-white rounded-lg hover:bg-opacity-30 transition-all">
+                            <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+                            </svg>
+                            Attach
+                        </button>
+                    </div>
+                    <button onclick="generateDesign()" class="btn-gradient px-6 py-2 text-white rounded-lg hover:shadow-lg transition-all">
+                        <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                        </svg>
+                        Generate
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trending Section -->
+    <section class="py-16 bg-white">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between items-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900">Trending</h2>
+                <button class="text-blue-600 hover:text-blue-700 font-medium">
+                    Browse Trending →
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Trending Card 1 -->
+                <div class="card-hover bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="aspect-video bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+                        <span class="text-white text-4xl">📊</span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Product Team Dashboard</h3>
+                        <p class="text-gray-600 mb-4">by Meng To</p>
+                        <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                            <span>🔄 423 remixes</span>
+                            <span>❤️ 1,200 likes</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">Dashboard</span>
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">Dark Theme</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trending Card 2 -->
+                <div class="card-hover bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="aspect-video bg-gradient-to-br from-green-400 to-blue-500 flex items-center justify-center">
+                        <span class="text-white text-4xl">📝</span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Access Request Form</h3>
+                        <p class="text-gray-600 mb-4">by Meng To</p>
+                        <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                            <span>🔄 100 remixes</span>
+                            <span>❤️ 856 likes</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">Form</span>
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">Glass</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trending Card 3 -->
+                <div class="card-hover bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="aspect-video bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center">
+                        <span class="text-white text-4xl">🔍</span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">API Documentation</h3>
+                        <p class="text-gray-600 mb-4">by Meng To</p>
+                        <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                            <span>🔄 94 remixes</span>
+                            <span>❤️ 743 likes</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">API</span>
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">Search</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Section -->
+    <section class="py-16 bg-gray-50">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between items-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900">Featured</h2>
+                <button class="text-blue-600 hover:text-blue-700 font-medium">
+                    Browse Featured →
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Featured Card 1 -->
+                <div class="card-hover bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="aspect-video bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center">
+                        <span class="text-white text-4xl">🛒</span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">E-commerce Showcase</h3>
+                        <p class="text-gray-600 mb-4">by Sarah Chen</p>
+                        <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                            <span>🔄 312 remixes</span>
+                            <span>❤️ 987 likes</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">E-commerce</span>
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">Product</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Featured Card 2 -->
+                <div class="card-hover bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="aspect-video bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center">
+                        <span class="text-white text-4xl">🚀</span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">SaaS Landing Page</h3>
+                        <p class="text-gray-600 mb-4">by Alex Rivera</p>
+                        <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                            <span>🔄 256 remixes</span>
+                            <span>❤️ 1,543 likes</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">SaaS</span>
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">Landing</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Featured Card 3 -->
+                <div class="card-hover bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="aspect-video bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center">
+                        <span class="text-white text-4xl">📱</span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Mobile Onboarding</h3>
+                        <p class="text-gray-600 mb-4">by Jordan Kim</p>
+                        <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                            <span>🔄 189 remixes</span>
+                            <span>❤️ 672 likes</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">Mobile</span>
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">UX</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Partner Logos Section -->
+    <section class="py-16 bg-white">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <div class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-emerald-500/20 to-green-500/20 rounded-full border border-emerald-500/20 mb-6">
+                <span class="text-sm font-medium text-emerald-600">kt ds AI</span>
+            </div>
+            <h2 class="text-4xl md:text-5xl font-bold mb-4">
+                <span class="text-gray-700">AI Industry </span>
+                <span class="bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-green-600">Leaders</span>
+            </h2>
+            <p class="text-lg text-gray-600 mb-12 max-w-2xl mx-auto">
+                Join thousands of companies using KT Design System to build better products faster
+            </p>
+            <div class="flex justify-center items-center space-x-12 opacity-60">
+                <div class="w-24 h-12 bg-gray-200 rounded flex items-center justify-center">Logo 1</div>
+                <div class="w-24 h-12 bg-gray-200 rounded flex items-center justify-center">Logo 2</div>
+                <div class="w-24 h-12 bg-gray-200 rounded flex items-center justify-center">Logo 3</div>
+                <div class="w-24 h-12 bg-gray-200 rounded flex items-center justify-center">Logo 4</div>
+                <div class="w-24 h-12 bg-gray-200 rounded flex items-center justify-center">Logo 5</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-6xl mx-auto px-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                    <span class="text-white font-bold text-sm">KT</span>
+                </div>
+                <span class="font-bold text-xl">DS AI</span>
+            </div>
+            <p class="text-gray-400">© 2025 kt ds AI Design Builder. All rights reserved.</p>
+            <div class="flex space-x-4">
+                <a href="#" class="text-gray-400 hover:text-white">GitHub</a>
+                <a href="#" class="text-gray-400 hover:text-white">Twitter</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    
+    <!-- Prompt Builder Modal -->
+    <div id="promptBuilderModal" class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden">
+            <div class="flex justify-between items-center p-6 border-b">
+                <h2 class="text-2xl font-bold">Prompt Builder</h2>
+                <button onclick="closeModal('promptBuilderModal')" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Design Type</label>
+                        <select class="w-full p-3 border border-gray-300 rounded-lg">
+                            <option>Landing Page</option>
+                            <option>Dashboard</option>
+                            <option>E-commerce</option>
+                            <option>Blog</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Style</label>
+                        <div class="grid grid-cols-3 gap-3">
+                            <button class="p-3 border border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50">Modern</button>
+                            <button class="p-3 border border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50">Minimal</button>
+                            <button class="p-3 border border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50">Corporate</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Color Scheme</label>
+                        <div class="flex space-x-3">
+                            <div class="w-12 h-12 bg-blue-500 rounded-lg cursor-pointer"></div>
+                            <div class="w-12 h-12 bg-purple-500 rounded-lg cursor-pointer"></div>
+                            <div class="w-12 h-12 bg-green-500 rounded-lg cursor-pointer"></div>
+                            <div class="w-12 h-12 bg-red-500 rounded-lg cursor-pointer"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Additional Instructions</label>
+                        <textarea class="w-full p-3 border border-gray-300 rounded-lg" rows="4" placeholder="Add any specific requirements..."></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button onclick="closeModal('promptBuilderModal')" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                    <button onclick="applyPromptBuilder()" class="px-6 py-2 btn-gradient text-white rounded-lg">Apply</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GPT-5 Modal -->
+    <div id="gpt5Modal" class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden">
+            <div class="flex justify-between items-center p-6 border-b">
+                <h2 class="text-2xl font-bold flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                    </svg>
+                    GPT-5 AI Assistant
+                </h2>
+                <button onclick="closeModal('gpt5Modal')" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Describe what you want to create</label>
+                        <textarea id="gpt5Input" class="w-full p-3 border border-gray-300 rounded-lg" rows="4" placeholder="Create a modern hero section with a gradient background, centered text, and a call-to-action button..."></textarea>
+                    </div>
+                    <div class="flex space-x-3">
+                        <button onclick="generateWithGPT5()" class="px-6 py-2 bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-lg hover:from-purple-600 hover:to-blue-600">
+                            <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                            </svg>
+                            Generate with GPT-5
+                        </button>
+                        <button onclick="document.getElementById('gpt5Input').value = ''" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Clear</button>
+                    </div>
+                    <div id="gpt5Result" class="hidden">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-lg font-semibold">Generated Result</h3>
+                            <div class="flex space-x-2">
+                                <button onclick="copyResult()" class="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">Copy</button>
+                                <button onclick="downloadResult()" class="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">Download</button>
+                            </div>
+                        </div>
+                        <div class="p-4 bg-gray-50 rounded-lg">
+                            <pre id="gpt5Code" class="text-sm font-mono whitespace-pre-wrap"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attach Modal -->
+    <div id="attachModal" class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden">
+            <div class="flex justify-between items-center p-6 border-b">
+                <h2 class="text-2xl font-bold flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+                    </svg>
+                    Attach Files
+                </h2>
+                <button onclick="closeModal('attachModal')" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="border-2 border-dashed border-gray-300 rounded-lg p-12 text-center hover:border-blue-400 transition-colors">
+                    <svg class="w-12 h-12 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                    </svg>
+                    <p class="text-lg font-medium mb-2">Drop files here or click to upload</p>
+                    <p class="text-sm text-gray-500 mb-4">Support for images, documents, and design files</p>
+                    <input type="file" id="fileInput" multiple class="hidden" accept="image/*,.pdf,.doc,.docx,.psd,.fig,.sketch">
+                    <button onclick="document.getElementById('fileInput').click()" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Choose Files</button>
+                </div>
+                <div id="fileList" class="mt-6 space-y-2 hidden">
+                    <h3 class="font-semibold">Attached Files</h3>
+                </div>
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button onclick="closeModal('attachModal')" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                    <button onclick="processFiles()" class="px-6 py-2 bg-gradient-to-r from-green-500 to-teal-500 text-white rounded-lg hover:from-green-600 hover:to-teal-600">Process Files</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div id="resultModal" class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden">
+            <div class="flex justify-between items-center p-6 border-b">
+                <h2 class="text-2xl font-bold">Generated Design</h2>
+                <button onclick="closeModal('resultModal')" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="text-lg font-semibold mb-3">Preview</h3>
+                        <div id="designPreview" class="border border-gray-300 rounded-lg p-6 bg-gray-50 min-h-[300px]">
+                            <!-- Generated design will be displayed here -->
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-lg font-semibold">Code</h3>
+                            <div class="flex space-x-2">
+                                <button onclick="copyGeneratedCode()" class="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">Copy</button>
+                                <button onclick="downloadGeneratedCode()" class="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">Download</button>
+                                <button onclick="exportToFigma()" class="px-3 py-1 bg-blue-500 text-white rounded text-sm hover:bg-blue-600">Export to Figma</button>
+                            </div>
+                        </div>
+                        <div class="border border-gray-300 rounded-lg p-4 bg-gray-50 max-h-[400px] overflow-auto">
+                            <pre id="generatedCode" class="text-sm font-mono whitespace-pre-wrap"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Theme toggle
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            // Theme toggle functionality would go here
+            console.log('Theme toggled');
+        });
+
+        // Generate design function
+        function generateDesign() {
+            const prompt = document.getElementById('mainPrompt').value;
+            if (!prompt.trim()) {
+                alert('Please enter a prompt first!');
+                return;
+            }
+
+            // Simulate design generation
+            const generatedHTML = `<div class="hero-section" style="
+                text-align: center;
+                padding: 4rem 2rem;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                border-radius: 16px;
+            ">
+                <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">AI-Generated Design</h1>
+                <p style="font-size: 1.2rem; margin-bottom: 2rem;">Based on: "${prompt}"</p>
+                <button style="
+                    background: #ff6b6b;
+                    color: white;
+                    border: none;
+                    padding: 1rem 2rem;
+                    border-radius: 8px;
+                    font-size: 1.1rem;
+                    cursor: pointer;
+                    transition: transform 0.2s;
+                " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                    Get Started
+                </button>
+            </div>`;
+
+            const generatedCSS = `.hero-section {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 16px;
+}
+
+.hero-section h1 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.hero-section p {
+    font-size: 1.2rem;
+    margin-bottom: 2rem;
+}
+
+.hero-section button {
+    background: #ff6b6b;
+    color: white;
+    border: none;
+    padding: 1rem 2rem;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.hero-section button:hover {
+    transform: translateY(-2px);
+}`;
+
+            // Display result
+            document.getElementById('designPreview').innerHTML = generatedHTML;
+            document.getElementById('generatedCode').textContent = `<!-- HTML -->\n${generatedHTML}\n\n<!-- CSS -->\n<style>\n${generatedCSS}\n</style>`;
+            openModal('resultModal');
+        }
+
+        // GPT-5 functions
+        function generateWithGPT5() {
+            const input = document.getElementById('gpt5Input').value;
+            if (!input.trim()) {
+                alert('Please enter a description first!');
+                return;
+            }
+
+            // Simulate GPT-5 generation
+            setTimeout(() => {
+                const result = `Generated code based on: "${input}"
+
+<div class="ai-generated-design">
+    <h1>AI-Powered Interface</h1>
+    <p>Created with GPT-5 technology</p>
+    <button class="cta-button">Explore</button>
+</div>
+
+<style>
+.ai-generated-design {
+    text-align: center;
+    padding: 3rem 2rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 16px;
+}
+
+.cta-button {
+    background: #ff6b6b;
+    color: white;
+    border: none;
+    padding: 0.8rem 1.5rem;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.cta-button:hover {
+    transform: translateY(-2px);
+}
+</style>`;
+
+                document.getElementById('gpt5Code').textContent = result;
+                document.getElementById('gpt5Result').classList.remove('hidden');
+            }, 2000);
+        }
+
+        // Prompt builder functions
+        function applyPromptBuilder() {
+            closeModal('promptBuilderModal');
+            alert('Prompt builder settings applied!');
+        }
+
+        // File handling
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const files = Array.from(e.target.files);
+            const fileList = document.getElementById('fileList');
+            
+            if (files.length > 0) {
+                fileList.classList.remove('hidden');
+                fileList.innerHTML = '<h3 class="font-semibold">Attached Files</h3>';
+                
+                files.forEach((file, index) => {
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'flex items-center justify-between p-3 border border-gray-200 rounded-lg bg-gray-50';
+                    fileItem.innerHTML = `
+                        <div class="flex items-center space-x-3">
+                            <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            <div>
+                                <p class="text-sm font-medium">${file.name}</p>
+                                <p class="text-xs text-gray-500">${(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                            </div>
+                        </div>
+                        <button onclick="removeFile(${index})" class="text-red-500 hover:text-red-700">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    `;
+                    fileList.appendChild(fileItem);
+                });
+            }
+        });
+
+        function removeFile(index) {
+            // File removal logic would go here
+            console.log('Removing file at index:', index);
+        }
+
+        function processFiles() {
+            closeModal('attachModal');
+            alert('Files processed successfully!');
+        }
+
+        // Copy and download functions
+        function copyResult() {
+            const code = document.getElementById('gpt5Code').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                alert('Code copied to clipboard!');
+            });
+        }
+
+        function downloadResult() {
+            const code = document.getElementById('gpt5Code').textContent;
+            const blob = new Blob([code], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'generated-design.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function copyGeneratedCode() {
+            const code = document.getElementById('generatedCode').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                alert('Code copied to clipboard!');
+            });
+        }
+
+        function downloadGeneratedCode() {
+            const code = document.getElementById('generatedCode').textContent;
+            const blob = new Blob([code], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'generated-design.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function exportToFigma() {
+            alert('Exporting to Figma... (This would integrate with Figma API)');
+        }
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const activeModal = document.querySelector('.modal.active');
+                if (activeModal) {
+                    activeModal.classList.remove('active');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
